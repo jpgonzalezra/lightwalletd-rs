@@ -476,7 +476,7 @@ async fn readstate_node(
             .map_err(|error| {
                 anyhow::anyhow!(
                     "opening the zebra read state at {} failed: {error}. The state must belong \
-                     to a running zebrad of a compatible version (state format v28 <-> zebra 6.x) \
+                     to a running zebrad of a compatible version (state format v30 <-> zebra 8.0.x) \
                      on this host; otherwise use --backend rpc",
                     state_config.cache_dir.display()
                 )

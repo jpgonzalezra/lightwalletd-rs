@@ -130,7 +130,7 @@ and `--log-level`/`--log-file` also read from `LWD_CLIENT_NODE_CONCURRENCY`/`LWD
 
 **Requirements for `readstate`:**
 
-- A **same-host** `zebrad 6.x` (state format major v28) with `indexer_listen_addr` set in
+- A **same-host** `zebrad 8.0.x` (state format major v30) with `indexer_listen_addr` set in
   `zebrad.toml` (the indexer gRPC ships in default release binaries; only the listen address needs
   configuring).
 - Built with the non-default `readstate` cargo feature: `cargo build --release --features readstate`

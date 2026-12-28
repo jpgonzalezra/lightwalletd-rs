@@ -125,9 +125,13 @@ const GENESIS_TARGET_DIFFICULTY: u64 = 520_617_983;
 /// little-endian push that follows. The genesis coinbase predates BIP34 and is handled as a special
 /// case below.
 fn coinbase_height(tx: &Transaction) -> Result<u64, ParseError> {
+    // A v7 coinbase has no coinbase script; ZIP 248 puts the height in the coinbase bundle.
+    if let Some(bundle) = tx.coinbase_bundle() {
+        return Ok(u64::from(u32::from(bundle.block_height())));
+    }
     let bundle = tx.transparent_bundle().ok_or(ParseError::NoHeight)?;
     let script = &bundle
-        .vin
+        .vin()
         .first()
         .ok_or(ParseError::NoHeight)?
         .script_sig()
@@ -182,7 +186,7 @@ fn to_compact_tx(index: u64, tx: &Transaction, is_coinbase: bool) -> CompactTx {
                 nullifier: action.nullifier().to_bytes().to_vec(),
                 cmx: action.cmx().to_bytes().to_vec(),
                 ephemeral_key: note.epk_bytes.to_vec(),
-                ciphertext: note.enc_ciphertext[..COMPACT_CIPHERTEXT_LEN].to_vec(),
+                ciphertext: note.enc_ciphertext.0[..COMPACT_CIPHERTEXT_LEN].to_vec(),
             });
         }
     }
@@ -195,7 +199,7 @@ fn to_compact_tx(index: u64, tx: &Transaction, is_coinbase: bool) -> CompactTx {
                 nullifier: action.nullifier().to_bytes().to_vec(),
                 cmx: action.cmx().to_bytes().to_vec(),
                 ephemeral_key: note.epk_bytes.to_vec(),
-                ciphertext: note.enc_ciphertext[..COMPACT_CIPHERTEXT_LEN].to_vec(),
+                ciphertext: note.enc_ciphertext.0[..COMPACT_CIPHERTEXT_LEN].to_vec(),
             });
         }
     }
@@ -204,14 +208,14 @@ fn to_compact_tx(index: u64, tx: &Transaction, is_coinbase: bool) -> CompactTx {
     let mut vout = Vec::new();
     if let Some(transparent) = tx.transparent_bundle() {
         if !is_coinbase {
-            for input in &transparent.vin {
+            for input in transparent.vin() {
                 vin.push(CompactTxIn {
                     prevout_txid: input.prevout().hash().to_vec(),
                     prevout_index: input.prevout().n(),
                 });
             }
         }
-        for output in &transparent.vout {
+        for output in transparent.vout() {
             vout.push(TxOut {
                 value: output.value().into_u64(),
                 script_pub_key: output.script_pubkey().0.0.clone(),
@@ -600,6 +604,19 @@ mod tests {
             to_compact_block(&malformed),
             Err(ParseError::Io(_))
         ));
+    }
+
+    /// Mainnet blocks 3,600,000 (after NU7, v6 coinbase) and 3,720,000 (after NU8, v7 coinbase).
+    #[test]
+    fn to_compact_block_parses_blocks_after_nu7_and_nu8() {
+        let blocks = [
+            (3_600_000, include_str!("../testdata/block-3600000")),
+            (3_720_000, include_str!("../testdata/block-3720000")),
+        ];
+        for (height, hex_block) in blocks {
+            let raw = hex::decode(hex_block.trim()).unwrap();
+            assert_eq!(to_compact_block(&raw).unwrap().height, height);
+        }
     }
 
     #[test]

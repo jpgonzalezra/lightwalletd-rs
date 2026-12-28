@@ -67,14 +67,14 @@ tonic_prometheus_layer = "0.3.0"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 webpki-roots = "1.0.10"
-zcash_address = "=0.13.0"
+zcash_address = "=0.15.0"
 zcash_encoding = "0.4.0"
-zcash_primitives = "=0.29.0"
-zcash_protocol = "=0.10.0"
+zcash_primitives = "=0.32.1"
+zcash_protocol = "=0.12.1"
 # The readstate backend (ADR 0023): in-process reads from a running zebrad's state.
-zebra-chain = { version = "11.1.0", optional = true }
-zebra-rpc = { version = "11.1.0", optional = true }
-zebra-state = { version = "10.1.0", optional = true }
+zebra-chain = { version = "20.0.0", optional = true }
+zebra-rpc = { version = "25.0.0", optional = true }
+zebra-state = { version = "22.0.0", optional = true }
 
 [features]
 default = []

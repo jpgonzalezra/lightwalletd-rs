@@ -29,6 +29,9 @@ chain.
 
 ## Transaction format & identifiers
 
+- **[ZIP-248 — Extensible Transaction Format](https://zips.z.cash/zip-0248)**: the v7 format. Its coinbase bundle
+  carries the block height that earlier versions encoded in the coinbase script.
+  *Where:* `src/compact.rs` (`coinbase_height`).
 - **[ZIP-225 — Version 5 Transaction Format](https://zips.z.cash/zip-0225)**: the v5 serialization that
   `librustzcash` parses to recover Sapling, Orchard, and transparent bundles; the v6 format (ZIP-229) is
   this layout with an Ironwood component appended.

@@ -410,7 +410,12 @@ where
 
     async fn get_address_utxos(&self, addresses: &[String]) -> Result<Vec<AddressUtxo>, NodeError> {
         let parsed = self.parse_addresses(addresses)?;
-        match self.read(ReadRequest::UtxosByAddresses(parsed)).await? {
+        let request = ReadRequest::UtxosByAddresses {
+            addresses: parsed,
+            height_range: block::Height(0)..=block::Height::MAX,
+            max_entries: None,
+        };
+        match self.read(request).await? {
             ReadResponse::AddressUtxos(utxos) => Ok(utxos
                 .utxos()
                 .map(|(address, txid, location, output)| AddressUtxo {
@@ -455,6 +460,7 @@ where
             .read(ReadRequest::TransactionIdsByAddresses {
                 addresses: parsed,
                 height_range: start..=end,
+                max_entries: None,
             })
             .await?
         {
@@ -914,7 +920,13 @@ mod tests {
         let tx = block.transactions[0].clone();
         let expected_hex = hex::encode(tx.zcash_serialize_to_vec().unwrap());
         let expected_height = block::Height(380_640);
-        let mined = MinedTx::new(tx.clone(), expected_height, 1, block.header.time);
+        let mined = MinedTx::new(
+            tx.clone(),
+            expected_height,
+            1,
+            block.header.time,
+            block.hash(),
+        );
         let txid = tx.hash().to_string();
 
         let (node, _) = node_with(vec![ReadResponse::Transaction(Some(mined))], None);
