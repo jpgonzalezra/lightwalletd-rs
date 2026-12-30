@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format is loosely b
 
 ## [Unreleased]
 
+### Fixed
+- Ingest no longer stops at the first mainnet block after NU7. Blocks from NU7 and NU8, including version 7
+  transactions, now parse. Post-quantum transparent inputs and outputs are not included in compact blocks.
+
+### Changed
+- The `readstate` backend now needs `zebrad` 8.0.x (state format v30) instead of 6.x.
+
 ## [0.2.0] - 2026-09-26
 
 This release refuses or bounds several requests that 0.1.1 served, which is why the minor version

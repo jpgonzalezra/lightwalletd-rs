@@ -35,7 +35,7 @@ non-default cargo feature `readstate`:
 ## Consequences
 
 - Co-located reads skip HTTP, JSON, and hex entirely; the ingest bottleneck moves to parse+commit.
-- The `readstate` build couples to zebra's state format major (v28 ↔ zebra 6.x) and its crate
+- The `readstate` build couples to zebra's state format major (v28 ↔ zebra 6.x when written; v30 ↔ zebra 8.0.x since the NU8 crate bump) and its crate
   cohort; a mismatch fails fast at startup with a pointer to `--backend rpc`. Operating it requires
   a same-host zebrad with `indexer_listen_addr` enabled.
 - The librustzcash pre-release pins are replaced by finals, closing ADR 0019's follow-up and

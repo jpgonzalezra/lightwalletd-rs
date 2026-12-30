@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use async_trait::async_trait;
-use zcash_address::unified::{Address, Encoding, Receiver};
+use zcash_address::unified::{Address, Encoding, Receiver, Revision, Uitem};
 use zcash_address::{ToAddress, ZcashAddress};
 use zcash_protocol::consensus::NetworkType;
 
@@ -31,7 +31,7 @@ pub fn example_taddress() -> String {
 /// A deterministic, synthetic mainnet unified address, derived through `zcash_address` (a single
 /// zeroed Orchard receiver) so tests embed no real address.
 pub fn example_unified_address() -> String {
-    Address::try_from_items(vec![Receiver::Orchard([0; 43])])
+    Address::try_from_items(Revision::R0, vec![Uitem::Data(Receiver::Orchard([0; 43]))])
         .expect("a single Orchard receiver is a valid unified address")
         .encode(&NetworkType::Main)
 }
